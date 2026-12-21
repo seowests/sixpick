@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sixpick-play.outerslug5.chatgpt.site/sitemap.xml

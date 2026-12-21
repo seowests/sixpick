@@ -13,5 +13,5 @@ def check(url,question=None):
             if url.endswith('robots.txt') and 'text/plain' in res.headers.get('content-type',''): print('RULES',repr(body[:500]))
     except Exception as exc:
         print('CHECK',url,getattr(exc,'code',type(exc).__name__))
-for part in ['','robots.txt','sitemap.xml','q/'+boards[0]['slug']+'/']: check(root+part)
-for slug,title in {q['slug']:q['text'] for q in boards}.items(): check('https://www.genrank.com/ko-kr/q/'+slug,title)
+for part in ['','robots.txt','sitemap.xml']+['q/'+slug+'.html' for slug in dict.fromkeys(q['slug'] for q in boards)]:
+    check(root+part)

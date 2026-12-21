@@ -1,36 +1,50 @@
-name: Build SIX PICK puzzles
+name: Stage weekly puzzles for review
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['sixpick.py']
+  workflow_call:
+    secrets:
+      GENRANK_API_KEY:
+        required: true
 permissions:
-  contents: write
+  contents: read
 jobs:
-  collect:
+  stage:
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
-      - name: Check offline recovery
-        run: python3 test_api.py
-      - name: Generate puzzles from GenRank API v2
-        env:
-          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-        run: |
-          if [ -z "$GENRANK_API_KEY" ]; then echo "::error::Set GENRANK_API_KEY in Actions secrets and rerun this job."; exit 1; fi
-          mkdir -p dist
-          python3 sixpick.py --publish
-      - name: Update and verify the on-page measurement week and backup
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Static build and regression tests
         run: |
           node snapshot.cjs
+          git diff --exit-code --stat dist
           node test.cjs
-      - name: Publish only derived puzzle cards
+          python3 test_api.py
+          python3 test_refresh.py
+      - name: Prepare Korean labels for a new edition
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- dist/data.js dist/index.html
-          if ! git diff --cached --quiet; then
-            git commit -m "Refresh SIX PICK puzzles from GenRank API"
-            git push
-          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-noto-cjk
+          python3 -m pip install --quiet Pillow
+      - name: Detect and validate an edition without deploying
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python3 refresh.py review
+      - name: Verify isolated static responses
+        if: always() && hashFiles('review/index.html') != ''
+        run: |
+          python3 -m http.server 8181 --bind 127.0.0.1 --directory review >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          sleep 1
+          python3 tests/check_http.py http://127.0.0.1:8181/ review
+      - name: Preserve candidate only in CI
+        if: always() && hashFiles('review/index.html') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-preview
+          path: |
+            review/
+            review.status.json
+          retention-days: 7

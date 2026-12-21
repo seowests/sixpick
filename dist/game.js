@@ -1,9 +1,6 @@
 'use strict';
 const $=s=>document.querySelector(s),play=$('#play'),modal=$('#modal');
-const hues=['#58ebc5','#8ae46b','#ff9974','#82baff','#ffd269','#ee90de'];
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-const letters='ABCD',count=m=>m.toString(2).split('1').length-1;
-const link=q=>'https://www.genrank.com/ko-kr/q/'+encodeURIComponent(q.slug);
+const {hues,esc,letters,count,link,short,answer,validPack,resolvePack,bot,pixel,assess,describe,origin:sourceLine,summary}=Puzzle;
 const icon=path=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
 let audio=false,context,timer;
 function sound(freq=480,delay=0){
@@ -17,13 +14,6 @@ function toast(s){clearTimeout(timer);$('#msg').textContent=s;timer=setTimeout((
 function rng(seed){return ()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)}
 const star=rng(321);
 for(let i=0;i<111;i++){let a=document.createElement('i');a.className=i%7?'':'spark';a.style.cssText='left:'+star()*100+'%;top:'+star()*98+'%;opacity:'+(star()*.57+.12);$('#night').append(a)}
-function pixel(w,paths){return '<svg aria-hidden="true" viewBox="0 0 '+w+' '+w+'" shape-rendering="crispEdges">'+paths.map(([c,d])=>'<path fill="'+c+'" d="'+d+'"/>').join('')+'</svg>'}
-function bot(i,on){
- const c=hues[i],d='#15122d',l='#fff5f8';
- let ears=['M13 7V3h2v4M12 1h4v3h-4z','M4 10V3h3v2h2v4h10V5h2V3h3v7','M7 8V4h3V2h2v5h4V2h2v2h3v4','M1 9h5V6h3v5H6v6H3v-4H1zm26 0h-5V6h-3v5h3v6h3v-4h2z','M6 9V4h3v2h3V2h4v4h3V4h3v5','M6 9V6H4V3h4v2h2v3h8V5h2V3h4v3h-2v3'][i];
- let eyes=['M9 12h2v4H9zm8 0h2v4h-2z','M8 13h2v-1h2v3H8zm8-1h2v1h2v2h-4z','M8 12h4v4H8zm8 0h4v4h-4z','M8 13h2v-2h2v5h-2v-1H8zm8-2h2v2h2v2h-2v1h-2z','M8 12h3v4H8zm8 1h5v2h-5z','M8 13h1v-1h2v1h1v2H8zm8 0h1v-1h2v1h1v2h-4z'][i];
- return pixel(28,[[c,ears],[c,'M7 6h14v1h2v2h2v10h-2v2h-3v2h-1v3h-4v-3h-2v3H9v-3H8v-2H5v-2H3V9h2V7h2zM0 13h2v6H0zm26 0h2v6h-2z'],['#11143842','M3 17h22v2h-2v2h-3v2H8v-2H5v-2H3z'],['#ffffff99','M7 7h12v1H7zM5 9h2v2H5z'],[d,'M8 10h12v1h2v6h-2v2H8v-2H6v-6h2z'],[on?l:c,on?'M8 14h1v-2h2v1h1v2h-1v-1H9v1H8zm8 0h1v-2h2v1h1v2h-1v-1h-2v1h-1z':eyes],[l,'M12 16h4v1h-4z'],[on?l:d,'M12 20h4v1h-4z']])
-}
 function item(topic,i){
  const c=['#ff9bb5','#ff744d','#ffce61','#7ee1e4'][i],w='#fff3d4',d='#3c2443',g='#87dd76',y='#ffce60';
  if(topic==='PC 게임')return pixel(24,[[c,'M4 6h6v2h4V6h6v2h2v5h1v7h-4v-2h-2v-2H7v2H5v2H1v-7h1V8h2z'],[d,'M6 9h2v2h2v2H8v2H6v-2H4v-2h2z'],[w,'M16 11h2v2h-2zm3-2h2v2h-2zM4 7h5v1H4z']]);
@@ -37,38 +27,15 @@ function popup(title,body){
 }
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()};
 $('#help').onclick=()=>popup('게임 방법','<p>GenRank.com이 한국어로 같은 질문을 던진 AI 서비스 여섯 곳의 답변으로 만든 퍼즐입니다. 각 답변에서 처음 등장한 이름을 최대 10개까지 사용합니다.</p><p><b>ALL KILL · 두 장</b><br>선택한 두 카드 중 하나라도 언급한 AI가 켜집니다. 여섯 곳을 모두 켜세요.</p><p><b>ONLY ONE · 한 장</b><br>단 한 곳만 언급한 카드를 찾으세요.</p><p>문제마다 로봇 하나를 눌러 그 AI가 언급한 카드를 무료로 확인할 수 있어요. 한 번 고르면 바꿀 수 없습니다.</p><p>한 번에 맞히면 20점, 힌트를 쓰면 10점입니다. 결과에서 어떤 AI가 무엇을 언급했는지 확인하세요. A~D와 Enter 키로도 플레이할 수 있어요.</p><p>AI의 언급 여부만 집계합니다. 품질이나 판매 순위를 뜻하지 않아요.</p>');
-function answer(q){
- const choices=[];
- q.cards.forEach((c,i)=>{
- if(q.mode==='solo'){if(count(c[1])===1)choices.push([i])}
- else for(let j=i+1;j<4;j++)if((c[1]|q.cards[j][1])===63)choices.push([i,j])
- });return choices
-}
 function shuffle(arr,r){arr=arr.slice();for(let i=arr.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[arr[j],arr[i]]=[arr[i],arr[j]]}return arr}
 const date=new Date(Date.now()+32400000).toISOString().slice(0,10);
 const query=new URLSearchParams(location.search);
-const d=query.get('day')||'';
-const day=/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d&&d<=date?d:date;
+const replay=document.body.hasAttribute('data-replay');
+const d=replay?'2026-12-21':query.get('day')||'';
+const day=replay?d:/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d&&d<=date?d:date;
 const seed=Number(day.replaceAll('-',''));
 const target=query.has('beat')&&/^(?:0|[1-9]0|100)$/.test(query.get('beat'))?Number(query.get('beat')):null;
 let data,bank=[];
-function validPack(pack) {
- if(pack?.source!=='api'||!Array.isArray(pack.boards)||pack.boards.length<5)return false;
- const strings=xs=>Array.isArray(xs)&&xs.every(x=>typeof x==='string');
- return pack.boards.every(q=>q && typeof q.week==='string' && /^20\d\d-\d\d-\d\d$/.test(q.week)
-  && q.week===pack.boards[0].week && ['pair','solo'].includes(q.mode)
-  && [q.topic,q.slug,q.text].every(v=>typeof v==='string' && v.trim())
-  && strings(q.ai)&&q.ai.length===6 && new Set(q.ai).size===6
-  && Array.isArray(q.refs)&&q.refs.length===6&&q.refs.every(strings)
-  && Array.isArray(q.cards)&&q.cards.length===4
-  && q.cards.every(c=>Array.isArray(c)&&typeof c[0]==='string'&&c[0].trim()&&Number.isInteger(c[1])&&c[1]>0&&c[1]<63)
-  && new Set(q.cards.map(c=>c[0])).size===4 && answer(q).length===1);
-}
-function resolvePack(primary,backup){
- if(validPack(primary))return {pack:primary,cached:false};
- if(validPack(backup))return {pack:backup,cached:true};
- return {pack:null,cached:false};
-}
 function historyKey(dayKey){return 'sixpick:'+dayKey+':'+bank[0].week}
 function bestFor(dayKey){
  try{
@@ -86,8 +53,8 @@ function showRecord(){
 }
 function dailyLabel(){
  const previous=bestFor(day);
- $('#invite').textContent=practice?'자유 연습 · 점수는 기록되지 않아요':target!==null?'친구의 '+target+'점에 도전하세요!':day!==date?day+'의 다섯 문제 다시 풀기':'점심시간, 친구와 같은 다섯 문제로 한 판!';
- $('#schedule').textContent=practice?'다섯 문제로 연습할 수 있어요.':(previous!==null?'최고 '+previous+'점 · ':'')+'매일 자정에 문제 조합이 바뀌어요.';
+ $('#invite').textContent=replay?'영상 다시 풀기 · 2026.12.21':practice?'자유 연습 · 점수는 기록되지 않아요':target!==null?'친구의 '+target+'점에 도전하세요!':day!==date?day+'의 다섯 문제 다시 풀기':'점심시간, 친구와 같은 다섯 문제로 한 판!';
+ $('#schedule').textContent=replay?'영상 당시 카드 순서 · 기록 제외':practice?'다섯 문제로 연습할 수 있어요.':(previous!==null?'최고 '+previous+'점 · ':'')+'매일 자정에 문제 조합이 바뀌어요.';
 }
 function explain(q,sol){
  if(q.mode==='solo'){
@@ -95,7 +62,7 @@ function explain(q,sol){
   return '<b>'+short(q.ai[Math.log2(v)])+' 한 곳만</b> '+esc(n)+' 카드를 언급했어요.';
  }
  const a=q.cards[sol[0]][1],b=q.cards[sol[1]][1];
- return '<b>'+letters[sol[0]]+' '+count(a)+'곳 + '+letters[sol[1]]+' '+count(b)+'곳 − 중복 '+count(a&b)+'곳 = '+count(a|b)+'곳</b><small>두 카드를 함께 언급한 AI는 한 번만 셉니다.</small>';
+ return '<b>'+letters[sol[0]]+' '+count(a)+'곳 + '+letters[sol[1]]+' '+count(b)+'곳 − 중복 '+count(a&b)+'곳 = '+count(a|b)+'곳</b><small>'+sol.map((i,j)=>letters[i]+'만 언급한 AI · '+describe(q,assess(q,sol).only[j])).join('<br>')+'</small>';
 }
 let peek=-1,round=0,deck,sel=[],scores=[],revealed=false,hint=false,practice=false,ending=false;
 function start(free=false){
@@ -110,13 +77,12 @@ function start(free=false){
 }
 function next(){peek=-1;sel=[];revealed=false;hint=false;render()}
 const score=()=>scores.reduce((s,x)=>s+x,0);
-const short=n=>esc(n.replace('Google AI Overviews','구글 개요').replace('Naver AI Tab','네이버 탭').replace('Naver AI Briefing','AI 브리핑').replace(/^GPT-.*/, 'ChatGPT').replace('네이버 AI 브리핑','AI 브리핑').replace('네이버 브리핑','AI 브리핑').replace('네이버 AI탭','AI탭').replace('구글 AI 개요','AI 개요').replace(/^(ChatGPT|Claude|Gemini) .*/,'$1'));
 function crew(q,mask){
  return '<div class="crew">'+q.ai.map((n,i)=>{let on=!!(mask&1<<i);
  const tag=mask==null?'button':'div';
  return '<'+tag+(mask==null?' data-peek="'+i+'" aria-label="'+short(n)+' 선택 엿보기" '+(peek>=0?'disabled':''):'')+' class="lamp '+(mask==null?(peek===i?'on':''):on?'on':'off')+'" style="--t:'+hues[i]+';--lag:-'+(i*.4)+'s" title="'+esc(n)+'">'+bot(i,on)+'<div class="pad"></div><span>'+short(n)+(mask==null?'':on?' ✓':' –')+'</span></'+tag+'>'}).join('')+'</div>'
 }
-const foot=q=>'<footer><span>측정 주 '+esc(q.week.replaceAll('-','.'))+'</span>·<a href="'+link(q)+'" target="_blank" rel="noopener">출처: GenRank.com</a>·<span>'+(data.source==='api'?'API v2':'공개 예시판')+'</span></footer>';
+const foot=q=>'<footer>'+sourceLine(q)+'</footer>';
 function evidence(k){
  const q=deck[k],sol=answer(q)[0];
  popup('AI별 선택과 출처',foot(q)+'<div class="proof">'+explain(q,sol)+'</div><p>'+esc(q.text)+'<br><b>정답　'+sol.map(i=>letters[i]+' '+esc(q.cards[i][0])).join(' + ')+'</b></p><p>'+q.cards.map(([n],i)=>letters[i]+' '+esc(n)).join('　')+'</p>'+
@@ -125,7 +91,8 @@ function evidence(k){
 }
 function render(){
  const q=deck[round],pair=q.mode==='pair',need=pair?2:1,sol=answer(q)[0],mask=sel.reduce((m,i)=>m|q.cards[i][1],0);
- const pass=pair?mask===63:count(mask)===1;
+ const pass=sel.length===need&&assess(q,sel).win;
+ $('.credit a').href=link(q);
  const text=pair?'두 장을 골라 AI 여섯 곳을 모두 켜세요.':'딱 한 곳만 언급한 카드를 고르세요.';
  const clue=peek<0?'로봇 하나를 눌러 그 AI의 선택을 엿보세요.':short(q.ai[peek])+'의 카드　'+(q.cards.map((c,i)=>c[1]&1<<peek?letters[i]:'').filter(Boolean).join(' · ')||'해당 없음');
  const hintText=pair?'힌트 · '+letters[sol[0]]+' 카드는 정답에 포함돼요.':'힌트 · '+short(q.ai[Math.log2(q.cards[sol[0]][1])])+'만 언급했어요.';
@@ -135,7 +102,7 @@ function render(){
  '<div class="grid">'+q.cards.map(([n,m],i)=>{
  const chosen=sel.includes(i),ok=revealed&&sol.includes(i);
  return '<button data-i="'+i+'" class="opt '+(ok?'good':chosen?revealed?'bad':'active':'')+'" aria-pressed="'+chosen+'" '+(revealed?'disabled':'')+'><span class="key">'+letters[i]+'</span>'+item(q.topic,i)+'<span>'+esc(n)+(revealed?'<small style="color:#c6bedf;display:block;font-size:14px;margin-top:3px">'+count(m)+'곳 언급</small>':'')+'</span><span class="tag">'+(chosen?'✓':ok?'★':'')+'</span></button>'}).join('')+'</div>'+
- (revealed?'<div class="brief">'+explain(q,sol)+'</div>':'')+
+ (revealed?'<div class="brief">'+(!pass?'<div class="miss">'+summary(q,sel)+'</div>':'')+explain(q,sol)+'</div>':'')+
  '<div class="actions"><button class="alt" id="secondary" '+(!revealed&&hint?'disabled':'')+'>'+(revealed?'근거 보기':hint?'힌트 사용':'힌트')+'</button><button class="primary" id="go" '+(!revealed&&sel.length!==need?'disabled':'')+'>'+(revealed?(round===4?'최종 결과':'다음 문제'):sel.length===need?'선택 확인':'카드 '+(pair?'두':'한')+' 장 선택')+(!revealed?'<small>'+sel.length+' / '+need+'</small>':'')+'</button></div>'+foot(q);
  play.querySelectorAll('[data-peek]').forEach((b,i)=>b.onclick=()=>{if(peek<0&&!revealed){peek=i;sound(720);render()}});
  play.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{
@@ -153,15 +120,18 @@ function render(){
 function finish(){
  ending=true;let best=score(),key='sixpick:'+day+':'+deck[0].week;
  let saved=false;
- if(!practice)try{best=Math.max(bestFor(day)||0,score());localStorage.setItem(key,best);saved=true}catch{}
+ if(!practice&&!replay)try{best=Math.max(bestFor(day)||0,score());localStorage.setItem(key,best);saved=true}catch{}
  dailyLabel();
  const duel=target===null||practice?'':'<p class="high">친구 '+target+'점 · '+(score()===target?'무승부!':Math.abs(score()-target)+'점 차이로 '+(score()>target?'이겼어요!':'졌어요.'))+'</p>';
- play.innerHTML='<div class="end"><div class="mode">'+(practice?'FREE PLAY':'DAILY · '+day)+'</div><h1>'+score()+' / 100</h1><p>'+(practice?'연습 완료':saved?'이 기기 최고 기록 '+best+'점':'기록 저장 불가')+'　·　'+scores.filter(Boolean).length+'문제 성공</p>'+duel+crew(deck[0],63)+deck.map((q,i)=>'<div class="row"><b>0'+(i+1)+'　'+esc(q.topic)+'</b><span>'+scores[i]+'점</span><button data-review="'+i+'">해설</button></div>').join('')+'</div><div class="actions"><button class="alt" id="more">자유 연습</button><button class="primary" id="share">'+(practice?'데일리 도전':'친구에게 도전장 보내기')+'</button></div><button id="retry">같은 문제 다시 풀기</button>'+foot(deck[0]);
+ play.innerHTML='<div class="end"><div class="mode">'+(replay?'VIDEO · 2026.12.21':practice?'FREE PLAY':'DAILY · '+day)+'</div><h1>'+score()+' / 100</h1><p>'+(replay?'영상판 · 기록 제외':practice?'연습 완료':saved?'이 기기 최고 기록 '+best+'점':'기록 저장 불가')+'　·　'+scores.filter(Boolean).length+'문제 성공</p>'+duel+crew(deck[0],63)+deck.map((q,i)=>'<div class="row"><b>0'+(i+1)+'　'+esc(q.topic)+'<small>'+sourceLine(q)+'</small></b><span>'+scores[i]+'점</span><button data-review="'+i+'">해설</button></div>').join('')+'</div><div class="actions"><button class="alt" id="more">자유 연습</button><button class="primary" id="share">'+(replay?'오늘의 데일리':practice?'데일리 도전':'친구에게 도전장 보내기')+'</button></div><div id="duelLink"></div><button id="retry">같은 문제 다시 풀기</button>'+foot(deck[0]);
  play.querySelectorAll('[data-review]').forEach((b,i)=>b.onclick=()=>evidence(i));
- $('#retry').onclick=()=>{ending=false;round=0;scores=[];next()};$('#more').onclick=()=>start(true);
+ $('#retry').onclick=()=>{ending=false;round=0;scores=[];next()};$('#more').hidden=replay;$('#more').onclick=()=>start(true);
+ $('.credit a').href=link(deck[0]);
+ if(!practice&&!replay)$('#duelLink').innerHTML='<p>단톡방에 링크를 보내면 친구도 같은 순서로 풀어요.</p><a href="?day='+day+'&amp;beat='+score()+'&amp;week='+bank[0].week+'">친구 화면 열기 · '+score()+'점 도전 ↗</a>';
  $('#share').onclick=async()=>{
+ if(replay){location.href='./?daily=1';return}
  if(practice){start();return}
- let url=new URL(location.href);url.search='?day='+day+'&beat='+score();
+ let url=new URL(location.href);url.search='?day='+day+'&beat='+score()+'&week='+bank[0].week;
  const text='SIX PICK · '+day+'　'+score()+'점\n'+scores.map(s=>s===20?'🟩':s?'🟨':'⬛').join('')+'\n내 점수에 도전해 봐!\n출처: GenRank.com\n'+url;
  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('도전장을 복사했어요. 친구에게 붙여넣어 보세요!')}}catch(e){if(e.name!=='AbortError')popup('도전장 복사','<p style="overflow-wrap:anywhere;white-space:pre-wrap">'+esc(text)+'</p>')}
  }
@@ -176,7 +146,8 @@ document.addEventListener('keydown',e=>{
 function boot(primary){
  let backup;
  try{backup=JSON.parse($('#backup').textContent)}catch{}
- const chosen=resolvePack(primary,backup);
+ const coherent=validPack(primary)&&primary.boards[0].week===document.body.dataset.week;
+ const chosen=resolvePack(coherent?primary:null,backup?.boards?.[0]?.week===document.body.dataset.week?backup:null);
  const status=$('#notice');
  if(!chosen.pack){
   $('#record').disabled=true;
@@ -191,11 +162,16 @@ function boot(primary){
   status.innerHTML='문제를 불러오지 못해 같은 측정 주의 저장본으로 진행합니다. <button id="restore">다시 시도</button>';
   $('#restore').onclick=()=>location.reload();
  }
+ if(query.has('week')&&query.get('week')!==bank[0].week){
+  play.innerHTML='<p>이 도전장의 측정 주와 현재 문제가 달라요. 다른 문제로 대결을 시작하지 않았습니다.</p><a href="./?daily=1">오늘의 데일리</a>';return;
+ }
+ $('#record').hidden=replay;
  $('#record').disabled=false;
  $('#record').onclick=showRecord;
  start();
 }
 function loadWeek(){
+ if(replay){let old;try{old=JSON.parse($('#backup').textContent)}catch{} boot(old);return}
  $('#record').disabled=true;
  const source=document.createElement('script');
  let done=false;
@@ -208,7 +184,13 @@ function loadWeek(){
  const timer=setTimeout(()=>finishWith(null),3000);
  source.onload=()=>finishWith(window.SIX);
  source.onerror=()=>finishWith(null);
- source.src='data.js?v=2';
+ source.src='data.js?v='+document.body.dataset.week;
  document.head.append(source);
 }
-loadWeek()
+if(replay||query.has('daily')||query.has('day')||query.has('beat')){
+ document.querySelector('#intro')?.remove();
+ document.querySelector('#daily').hidden=false;
+ loadWeek();
+}else{
+ document.querySelector('#daily').remove();
+}

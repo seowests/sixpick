@@ -171,3 +171,76 @@ dialog footer{margin:14px 0}
 dialog .proof{margin:10px 0}dialog .row{padding:9px 0}
 #play .lamp.on span,#play .lamp.off span{overflow-wrap:normal}
 @media(max-width:420px){.brief{font-size:14px}.lamp span{min-height:15px}.opt .tag{right:5px}.opt span:not(.key,.tag){overflow-wrap:anywhere}}
+/* Static tutorial, question library and daily evidence */
+[hidden]{display:none!important}
+body,#night{background:#10111e}
+#night:after{display:none}
+.stage{background:#1c1d30;border-radius:8px}
+header .brand,.start{text-decoration:none}
+nav button,.close,#record,.end .row button{min-height:44px;min-width:44px}
+a{text-underline-offset:4px}
+.lead,.level{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+.lead{padding:0 0 18px;border-bottom:1px solid var(--line);margin-bottom:14px}
+.lead b{font-size:17px;letter-spacing:-.045em}
+.lead p,.status,.catalog p{font-size:14px;margin:4px 0 0}
+.start{flex:none;font-size:16px;min-height:50px;border-radius:8px}
+.level{font-size:14px;color:var(--soft)}
+.level strong,.win b,.level a,.sources a,#duelLink a,.end .row a{color:var(--lime)}
+.practice .crew{margin:15px 0}
+.practice .lamp svg{width:60px;max-width:80%}
+.lamp em{font-style:normal}
+.practice .grid{margin:12px 0;gap:10px}
+.practice .opt{border-radius:8px;min-height:60px;font-size:17px;padding:9px 13px;flex-direction:row;text-align:left;justify-content:flex-start}
+.practice .opt.active{background:#243932;border-color:var(--lime);box-shadow:0 3px #52614a}
+.practice .opt .key{position:static}
+.practice .opt.active .key{background:var(--lime);color:#10111e}
+.practice button:disabled{opacity:1;color:inherit;cursor:default}
+#outcome{font-size:16px;min-height:40px;padding:10px 0}
+#outcome small,.trial small,.brief small,.end .row small,.sources small{display:block;color:#d0cee3;font-size:14px;font-weight:400;line-height:1.55;margin-top:4px}
+.examples,.sources,.catalog{text-align:left}
+.examples h2,.catalog h2{font-size:17px;margin:6px 0 10px}
+.trial{display:flex;gap:18px;padding:11px 0;text-align:left;width:100%;border-top:1px solid var(--line);align-items:baseline}
+.trial>span{white-space:nowrap;color:var(--soft);font-size:14px}
+.trial:hover:enabled{background:#1c1e2f}
+.miss b,.miss{color:#ffac8d}
+.sources,.catalog,.examples{border-bottom:1px solid var(--line)}
+summary,.catalog a{padding:14px 0;cursor:pointer;font-weight:700}
+.sources .row>div{overflow-wrap:anywhere}
+.sources .row>b{font:15px monospace;white-space:pre}
+.catalog{margin-top:22px}
+.catalog a{display:block;border-top:1px solid var(--line);text-decoration:none;color:#e0dcff}
+.catalog p{margin-bottom:10px}
+.status{margin:15px 0}
+.end .row b{flex:1}
+.end .row small{font-size:13px}
+.end .row a,footer a,.level a{display:inline-flex;align-items:center;min-height:40px}
+#play footer{margin:6px auto}
+#play .brief small{display:block}
+#play .miss{padding-bottom:8px}
+#play .end .crew{margin:10px auto}
+#play .end .row{padding:4px 0}
+#play .end .row small span{margin:0}
+@media(max-width:760px){
+ .lead{flex-direction:column;gap:9px;align-items:stretch;padding-bottom:14px;margin-bottom:8px}
+ .lead b{font-size:16px;line-height:1.45}
+ .lead p{font-size:13px}
+ .level{font-size:13px;flex-wrap:wrap;gap:0 6px;line-height:1.5}
+ .practice h1{margin:4px 0}
+ .practice .crew{margin:12px 0}
+ .practice .lamp{font-size:11px;min-width:0;overflow-wrap:anywhere}
+ .practice .opt{font-size:15px;padding:8px 6px;gap:6px;min-height:66px}
+ .practice .opt .key{width:20px;height:23px}
+ .trial{gap:10px}
+ .trial small,#outcome small{font-size:13px}
+ .practice .grid{gap:8px}
+ #play .end .lamp svg{width:36px}
+ #play .end .row small{font-size:12px}
+ #play .end .row small a{min-height:34px}
+ #play .end .row small span{display:inline}
+ #play .end .row small a{display:flex}
+ #play .lamp span{overflow-wrap:anywhere!important}
+ #play .grid .opt{min-height:95px}
+ #play .grid .opt svg{width:39px}
+}
+@media(max-width:380px){.practice .level{justify-content:center}.practice .level strong{width:100%;text-align:center}.practice .opt{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.lamp svg{animation:none}}

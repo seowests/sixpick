@@ -3,3 +3,6 @@
 __pycache__/
 *.pyc
 sixpick-data.json
+dist/qa-*
+review/
+review.status.json

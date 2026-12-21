@@ -1,0 +1,54 @@
+{
+  "slug": "electronics-audio-best-general-4",
+  "topic": "이어폰",
+  "text": "운동할 때 끼기 좋은 이어폰 추천해 줘",
+  "week": "2026-12-20",
+  "ai": [
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "GPT-6 Luna",
+    "Google AI Overviews",
+    "Naver AI Tab",
+    "Naver AI Briefing"
+  ],
+  "refs": [
+    [
+      "itechlevel.com",
+      "soundguys.com"
+    ],
+    [
+      "techfactorylab.com",
+      "nosearch.com"
+    ],
+    [
+      "shokz.co.kr",
+      "apple.com"
+    ],
+    [],
+    [
+      "product.shopping.naver.com"
+    ],
+    [
+      "blog.naver.com"
+    ]
+  ],
+  "mode": "pair",
+  "cards": [
+    [
+      "Beats Powerbeats Pro 2",
+      5
+    ],
+    [
+      "OpenFit (이어폰)",
+      2
+    ],
+    [
+      "샥즈 오픈런 프로 2",
+      47
+    ],
+    [
+      "아이리버 IOW-L90",
+      16
+    ]
+  ]
+}
