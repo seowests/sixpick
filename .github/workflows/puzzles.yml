@@ -22,6 +22,13 @@ jobs:
           node test.cjs
           python3 test_api.py
           python3 test_refresh.py
+      - name: Check the exact committed files over HTTP
+        run: |
+          python3 -m http.server 8180 --bind 127.0.0.1 --directory dist >/dev/null 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          sleep 1
+          python3 tests/check_http.py http://127.0.0.1:8180/
       - name: Prepare Korean labels for a new edition
         run: |
           sudo apt-get update -qq

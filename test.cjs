@@ -40,7 +40,7 @@ const tutorial=require('./tutorial.json');
 const pages=[...new Map([tutorial,...boards].map(q=>[q.slug,q])).values()];
 assert(!boards.some(q=>q.slug===tutorial.slug));
 const {assess,summary,link}=ctx;
-assert.deepEqual([0,2].map(i=>tutorial.cards[i][0]).length,2);
+assert.equal(ctx.answer(tutorial).length,1);
 const a=assess(tutorial,[0,2]),b=assess(tutorial,[2,3]);
 assert.deepEqual([a.total,ctx.count(a.overlap),a.win,b.total,ctx.count(b.overlap),b.win],[5,2,false,6,0,true]);
 for(const pair of [[0,2],[2,3]])assert(html.includes(summary(tutorial,pair)));

@@ -1,80 +1,70 @@
 # SIX PICK – 두 장으로 AI 여섯을 켜라!
 
-점심시간에 단체 채팅방에서 짧은 퀴즈를 주고받는 친구들이 하루 다섯 문제로 겨루는 카드 퍼즐입니다. 한 명이 먼저 풀고 점수 링크를 보내면 친구가 같은 카드로 도전합니다. 서로 다른 AI의 답변을 여섯 번 검색하거나 캡처해서 비교할 필요 없이 채점 직후 한 화면에서 확인할 수 있습니다.
+실제 AI 답변으로 만든 카드 퍼즐. 카드 두 장으로 AI 여섯 곳을 켜 보세요.
 
-**출처: GenRank.com** · 측정 주 2026.12.20 시작 · 한국어 질문 9개 · AI 서비스 6곳 · 정답이 하나인 퍼즐 16개
+점심시간에 친구들 단톡방에서 퀴즈 한 판을 주고받는 사람을 위한 게임입니다. 가장 많이 언급된 카드를 고르는 것만으로는 이길 수 없어요. 두 번째 카드가 첫 카드에서 빠진 AI를 채우는지가 관건입니다.
 
-[오늘의 퍼즐](https://sixpick-play.outerslug5.chatgpt.site/) · [친구의 70점에 도전](https://sixpick-play.outerslug5.chatgpt.site/?day=2026-12-21&beat=70) · [첫 버전 시연 영상](https://www.youtube.com/watch?v=Ko75wBrp04c) · [GenRank.com API](https://www.genrank.com/data/api)
+**출처: GenRank.com** · 한국어 · 측정 주 2026.12.20 시작 · 데일리 9개 질문과 16개 퍼즐 · 별도 연습 1개
 
-![게임 첫 화면 상단에 출처: GenRank.com 및 측정 주 2026.12.20 시작 표시](docs/desktop.jpg)
+![첫 HTML에 담긴 예제, 두 결과와 원문 링크](docs/candidate/home.jpg)
 
-## 한 판 진행하기
+## 한 장만 바꿔 보기
 
-1. 링크를 열고 로봇 하나를 누릅니다. 선택한 AI가 언급한 카드만 한 번 무료로 확인할 수 있습니다.
-2. **ALL KILL**은 두 카드 중 적어도 하나를 언급한 AI가 여섯 곳이 되도록 두 장을 고릅니다. **ONLY ONE**은 딱 한 곳만 언급한 카드를 한 장 고릅니다.
-3. 카드와 ‘선택 확인’을 누릅니다. 키보드에서는 A~D와 Enter를 씁니다. 정답은 20점, 추가 힌트 사용 후 정답은 10점, 오답은 0점입니다.
-4. ‘근거 보기’에서 AI별 카드와 인용 사이트를 대조합니다. 출처를 누르면 해당 질문의 GenRank.com 페이지가 열립니다.
-5. 다섯 문제를 마치면 날짜와 점수만 담긴 링크로 친구에게 도전장을 보냅니다. 받는 사람이 완주하면 점수 차이를 보여 줍니다. 링크의 점수는 친선 대결용으로 사용자가 바꿀 수 있습니다.
+[운동할 때 끼기 좋은 이어폰 추천해 줘](https://www.genrank.com/ko-kr/q/electronics-audio-best-general-4)에서 네 카드를 가져왔습니다. A와 C를 누른 다음 D를 눌러 보세요. 먼저 고른 A가 빠지고 C와 D가 남습니다. 누구나 같은 결과를 직접 확인할 수 있게 화면 아래에 두 풀이를 함께 넣었습니다.
 
-한국 시간 자정 이후 새로 열면 같은 주차 데이터에서 날짜별로 문제와 카드를 재배치합니다. ‘내 기록’에서 이 기기의 최근 7일 최고 점수를 보고 날짜를 골라 다시 풀 수 있습니다. 자유 연습은 기록에 포함되지 않습니다. 순위나 클릭 기록을 별도 서버에 보내지 않습니다.
+| 선택 | 겹친 AI | 켜진 곳 | 달라진 이유 |
+| --- | --- | --- | --- |
+| [A + C](docs/candidate/bad.jpg) | Claude, ChatGPT | 5 / 6 | A를 언급한 두 곳은 C에도 포함됩니다. |
+| [C + D](docs/candidate/good.jpg) | 없음 | 6 / 6 | D만 언급한 네이버 탭이 빈자리를 채웁니다. |
 
-| 휴대폰 크기에서 첫 문제 | 채점과 언급 수 계산 | 근거 보기 |
+[스크립트를 끈 첫 화면](docs/candidate/qa-960-off.jpg) · [질문별 풀이](docs/candidate/qpage.jpg) · [실제 연습 데이터](tutorial.json) · [API에서 예제를 추출한 실행](https://github.com/seowests/sixpick/actions/runs/50761855422)
+
+## 데일리와 친구 대결
+
+1. **오늘의 5문제 시작**을 누릅니다. 로봇 하나를 눌러 그 AI의 선택을 한 번 무료로 볼 수 있습니다.
+2. ALL KILL은 두 장으로 여섯 곳을 켜고, ONLY ONE은 한 곳만 언급한 카드 한 장을 찾습니다. 키보드 A~D와 Enter도 지원합니다.
+3. 선택 확인 후 정답은 20점, 추가 힌트를 쓴 정답은 10점, 오답은 0점입니다. [근거 보기](docs/candidate/proof.jpg)에서 AI별 언급, 인용 도메인과 질문 원문을 확인합니다.
+4. [다섯 문제를 마치면](docs/candidate/pcend.jpg) 도전장을 공유합니다. 친구가 링크를 열면 같은 날짜·측정 주의 같은 카드로 겨룹니다. 점수는 친선용이며 링크에서 바꿀 수 있습니다. 다른 주차의 링크는 새 문제로 잘못 대결하지 않도록 중단합니다.
+5. 한국 시간 자정에 저장된 데이터에서 다섯 문제를 다시 뽑습니다. 같은 날의 최고점은 기기 안에 기록되고 최근 7일을 볼 수 있습니다. 예제, 질문별 연습, 자유 연습과 영상판은 제외합니다.
+
+| 모바일 폭의 예제 | 데일리 | 친구의 도전장 |
 | --- | --- | --- |
-| ![390px 게임](docs/phone.jpg) | ![두 장의 합집합](docs/round.jpg) | ![서비스별 근거](docs/proof.jpg) |
+| ![예제](docs/candidate/mobile.jpg) | ![모바일 데일리](docs/candidate/md1.jpg) | ![같은 첫 문제](docs/candidate/mduel.jpg) |
 
-[친구 점수와 완주 결과 비교 화면](docs/challenge.jpg)
+데스크톱 Chrome의 390×844 프레임에서 다섯 문제를 직접 눌러 확인했습니다. 실물 Android 기기 시험은 남아 있습니다.
 
-## 두 카드가 여섯 곳을 켜는 이유
+## 실행과 검증
 
-[매운 라면 질문](https://www.genrank.com/ko-kr/q/food-instant-best-spicy-ramen)에서 12월 20일 시작 주에 저장한 응답입니다. 12월 21일 도전 링크의 첫 문제에서 C는 불닭볶음면, D는 팔도 틈새라면 빨계떡입니다.
-
-| 카드 | Claude | Gemini | ChatGPT | 구글 AI 개요 | 네이버 AI탭 | 네이버 AI 브리핑 | 언급 |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| C | ✓ |  |  | ✓ | ✓ | ✓ | 4곳 |
-| D | ✓ | ✓ | ✓ | ✓ |  |  | 4곳 |
-| 둘 중 하나 이상 | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | 6곳 |
-
-Claude와 구글 AI 개요는 두 카드를 모두 언급했습니다. 따라서 4 + 4 − 2 = 6곳입니다. 이 수치는 각 서비스 응답의 앞 10개 항목 안에서 세었으며, GenRank 공식 점수나 제품의 품질, 판매량을 뜻하지 않습니다. 원문 링크는 최신 측정 결과로 바뀔 수 있습니다.
-
-## 수집과 검증
-
-- [수집 코드](sixpick.py)는 GitHub Actions에서 GenRank API v2의 GET /api/v2/questions/results에 language=ko와 질문 slug를 보냅니다. 키는 Actions secret GENRANK_API_KEY에서 가져옵니다.
-- 같은 측정 주에 가중치가 양수인 6곳이 모두 정상 응답한 질문만 사용합니다. 응답별 앞 10개 항목 중 answer 엔티티의 ID로 카드별 비트 여섯 개를 켭니다. 정답의 비트 OR가 63이거나 단독 카드의 1비트가 한 개여야 합니다. 네 장의 모든 선택을 검사해 정답이 유일한 조합만 채택합니다.
-- [가공된 게임 데이터](dist/data.js)에 카드, 주차, 질문, 서비스 이름과 응답별 인용 도메인 최대 두 개를 저장합니다. 인용은 응답 전체에 해당합니다. 개별 카드가 각각의 사이트에서 나온다는 뜻은 아닙니다.
-- 이 버전에는 ALL KILL 7개와 ONLY ONE 9개가 들어 있습니다. [게임 코드](dist/game.js)가 언급 수와 중복 수를 계산합니다. [첫 화면 HTML](dist/index.html)에는 자바스크립트 실행 전부터 출처와 측정 주가 들어 있습니다.
-
-## 실패 시 동작
-
-**API 수집 단계**에서 인증 실패, 한도 초과, 시간 초과, 비정상 응답이 발생하면 갱신을 멈추고 기존 배포본을 유지합니다. 플레이 중에는 GenRank API를 호출하지 않습니다. [모의 응답 테스트](test_api.py)는 HTTP 401·403·429·503, 타임아웃, 손상된 JSON, 빈 결과에서 기존 파일 보존을 검사합니다.
-
-**브라우저**에서는 문제 파일이 3초 안에 열리지 않거나 검증에 실패하면 HTML에 포함한 동일 주차의 저장본으로 플레이할 수 있습니다. 두 자료 모두 유효하지 않으면 재시도를 안내합니다. 아래는 테스트 환경에서 해당 파일을 의도적으로 누락시켜 얻은 화면입니다.
-
-| 저장본으로 계속 진행 | 저장본도 없을 때 |
-| --- | --- |
-| ![저장본 안내](docs/recovery.jpg) | ![다시 시도](docs/error.jpg) |
-
-브라우저에서 320px·390px 너비를 점검했으며, 모바일 이미지는 데스크톱 브라우저의 390×844 뷰포트입니다. 70점 도전 링크에서 힌트를 한 번 사용하고 다섯 문제를 맞혀 90점과 20점 차이를 확인했습니다.
-
-## 로컬 실행과 갱신
-
-별도 의존성 설치 없이 dist/index.html을 열거나 아래 명령으로 실행하고 http://localhost:8080 에 접속합니다. 제출 버전을 재현할 때는 API 키가 필요 없습니다.
+기본 실행에 API 키나 패키지 설치는 필요 없습니다. 저장소 루트에서 아래 명령을 실행한 뒤 [홈](http://localhost:8080/)을 엽니다.
 
 ```sh
-node test.cjs
-python test_api.py
-python -m http.server 8080 --directory dist
+python -m http.server 8080 --bind 127.0.0.1 --directory dist
 ```
 
-저장소 소유자는 Actions의 Build SIX PICK puzzles를 수동 실행할 수 있습니다. 갱신하면 가장 최근에 완료된 주로 문제가 바뀔 수 있습니다. 로컬에서 갱신할 경우 Python 3.9 이상과 Node.js 18 이상을 사용합니다. 키를 Git에 올리거나 브라우저에 입력하지 마세요.
+- [예제와 데일리](http://localhost:8080/) · [질문별 연습](http://localhost:8080/q/electronics-audio-best-general-4.html) · [기존 시연 영상판](http://localhost:8080/replay.html)
+- 영상판은 archive/2026-12-20.js와 2026.12.21 순서를 고정합니다. 현재 주차와 별개로 생성하고 데이터 체크섬 및 정답 순서를 테스트합니다. [기존 영상](https://www.youtube.com/watch?v=Ko75wBrp04c)은 새 연습 화면을 보여 주지 않습니다.
+- Node.js 20 이상, Python 3.10 이상에서 아래 검사를 실행합니다. 마지막 명령은 위 로컬 서버가 켜져 있어야 합니다.
 
 ```sh
-python sixpick.py --publish
 node snapshot.cjs
 node test.cjs
+python test_api.py
+python test_refresh.py
+python tests/check_http.py http://127.0.0.1:8080/
 ```
 
-검증한 dist를 다시 배포해야 공개 게임에 반영됩니다. 시연 영상은 별도 호스팅합니다.
+[검증 실행 기록](https://github.com/seowests/sixpick/actions/runs/50762859470) · [저장본 전환](docs/candidate/qa-failed.jpg) · [빈 데이터](docs/candidate/qa-empty.jpg) · [지연 안내](docs/candidate/slow.jpg) · [3초 후 복구](docs/candidate/slowbackup.jpg) · [이중 실패 후 재시도](docs/candidate/qa-both.jpg)
 
-## 제작 및 자료
+로컬에서만 python tests/frames.py를 실행하면 qa-390.html, qa-360-off.html, qa-960-off.html과 qa-empty.html, qa-slow.html, qa-failed.html, qa-both.html이 생성됩니다. 뒤 네 경로에는 ?daily=1을 붙입니다. 테스트가 끝나면 python tests/frames.py --clean으로 제거합니다. 파일은 배포 대상에서 제외합니다.
 
-ChatGPT와 Codex를 기획, 문제 생성, API 연동, 게임 코드, 픽셀 SVG, 테스트, 문서 작성 및 시연 영상 편집에 사용했습니다. 브라우저에서 플레이한 화면을 FFmpeg로 편집하고 합성음과 자막을 넣었습니다. 영상 글꼴은 Noto Sans CJK KR(SIL OFL)입니다. 영상은 최초 제출 버전이며 이후 상단 출처, 언급 수 계산, 기록 및 친구 점수 비교를 추가했습니다.
+## 데이터와 갱신 범위
+
+- GenRank API v2 questions/results에서 가중치가 양수인 여섯 AI의 같은 주 정상 응답을 사용합니다. 각 응답의 앞 10개 엔티티 중 답변 역할인 항목을 6비트로 표현합니다. 인용 도메인은 응답 전체 기준으로 최대 두 개씩 보여 줍니다. 특정 제품에 대한 보증이나 품질 평가를 뜻하지 않습니다.
+- sixpick.py의 생성 규칙을 tutorial.py도 사용합니다. 연습용 질문은 데일리 목록과 분리해 고정했습니다. 같은 질문에 두 모드가 있으면 질문 페이지에는 두 장 모드를 우선 표시합니다. puzzle.js가 정적 생성과 실제 선택에 같은 계산을 제공합니다. 17개 퍼즐의 84개 선택 및 정답 유일성을 검사합니다.
+- snapshot.cjs가 첫 HTML, 질문별 페이지, 사이트맵과 robots.txt를 만듭니다. og.py는 Pillow와 Noto Sans CJK를 사용해 질문과 카드별 수치로 1200×630 공유 이미지를 만듭니다.
+- 후보 브랜치에 푸시하면 읽기 전용 Actions가 기존 공개 주소를 점검하고 저장소 Secret으로 API를 조회합니다. refresh.py는 새 주의 전체 9개 질문과 두 모드를 확인하고 임시 폴더에서 정적 페이지를 검증합니다. 같은 주면 기존 문제를 유지합니다. 실패하면 이전 데이터로 상태 안내를 만들고 실패로 보고합니다. 새 주차의 문제가 매번 16개라는 보장은 없습니다.
+- 검증한 파일을 CI 내부의 임시 서버에서 확인하고 7일간 보관합니다. 상태 안내는 해당 빌드 시점 기준입니다. 공개 사이트에 자동 반영되는 연결이나 정기 실행은 없습니다. 기존 공개 주소에 맞춘 canonical과 og:image는 공개 전환 후 재검증해야 합니다. 검색 색인과 순위는 보장하지 않습니다.
+
+## 제작과 자료
+
+ChatGPT와 Codex를 기획, API 연동, 게임 코드, 픽셀 SVG, 테스트, 문서 및 영상 편집에 사용했습니다. 데이터와 원문 화면은 GenRank.com에서 제공했습니다. 시연본은 브라우저 플레이를 캡처해 FFmpeg로 편집하고 직접 합성한 효과음과 자막을 넣었습니다. 영상과 공유 이미지 글꼴은 Noto Sans CJK KR(SIL OFL)입니다.
