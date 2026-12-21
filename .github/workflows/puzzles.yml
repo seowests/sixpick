@@ -1,0 +1,30 @@
+name: Build SIX PICK puzzles
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['sixpick.py', '.github/workflows/puzzles.yml']
+permissions:
+  contents: write
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Generate puzzles from GenRank API v2
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: |
+          if [ -z "$GENRANK_API_KEY" ]; then echo "::error::Set GENRANK_API_KEY in Actions secrets and rerun this job."; exit 1; fi
+          mkdir -p dist
+          python3 sixpick.py --publish
+      - name: Publish only derived puzzle cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- dist/data.js
+          if ! git diff --cached --quiet; then
+            git commit -m "Refresh SIX PICK puzzles from GenRank API"
+            git push
+          fi
