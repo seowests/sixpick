@@ -1,0 +1,21 @@
+name: Candidate checks only
+on:
+  push:
+    branches: ['candidate/0131-static']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Select independent tutorial boards
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: python3 tutorial.py
+      - name: Inspect published headers and question titles
+        if: always()
+        run: python3 tests/links.py
