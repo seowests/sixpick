@@ -36,7 +36,7 @@ function popup(title,body){
  modal.querySelectorAll('button').forEach(b=>b.onclick=()=>modal.close());modal.showModal()
 }
 modal.onclick=e=>{if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()};
-$('#help').onclick=()=>popup('게임 방법','<p>GenRank.com이 한국어로 같은 질문을 던진 AI 서비스 여섯 곳의 답변으로 만든 퍼즐입니다. 각 답변에서 처음 등장한 이름을 최대 10개까지 사용합니다.</p><p><b>ALL KILL · 두 장</b><br>선택한 두 카드 중 하나라도 언급한 AI가 켜집니다. 여섯 곳을 모두 켜세요.</p><p><b>ONLY ONE · 한 장</b><br>단 한 곳만 언급한 카드를 찾으세요.</p><p>문제마다 로봇 하나를 눌러 그 AI가 언급한 카드를 무료로 확인할 수 있어요. 한번 고르면 바꿀 수 없습니다.</p><p>한 번에 맞히면 20점, 힌트를 쓰면 10점입니다. 결과에서 어떤 AI가 무엇을 언급했는지 확인하세요. A~D와 Enter 키로도 플레이할 수 있어요.</p><p>AI의 언급 여부만 집계합니다. 품질이나 판매 순위를 뜻하지 않아요.</p>');
+$('#help').onclick=()=>popup('게임 방법','<p>GenRank.com이 한국어로 같은 질문을 던진 AI 서비스 여섯 곳의 답변으로 만든 퍼즐입니다. 각 답변에서 처음 등장한 이름을 최대 10개까지 사용합니다.</p><p><b>ALL KILL · 두 장</b><br>선택한 두 카드 중 하나라도 언급한 AI가 켜집니다. 여섯 곳을 모두 켜세요.</p><p><b>ONLY ONE · 한 장</b><br>단 한 곳만 언급한 카드를 찾으세요.</p><p>문제마다 로봇 하나를 눌러 그 AI가 언급한 카드를 무료로 확인할 수 있어요. 한 번 고르면 바꿀 수 없습니다.</p><p>한 번에 맞히면 20점, 힌트를 쓰면 10점입니다. 결과에서 어떤 AI가 무엇을 언급했는지 확인하세요. A~D와 Enter 키로도 플레이할 수 있어요.</p><p>AI의 언급 여부만 집계합니다. 품질이나 판매 순위를 뜻하지 않아요.</p>');
 function answer(q){
  const choices=[];
  q.cards.forEach((c,i)=>{
@@ -47,9 +47,56 @@ function answer(q){
 function shuffle(arr,r){arr=arr.slice();for(let i=arr.length-1;i>0;i--){let j=Math.floor(r()*(i+1));[arr[j],arr[i]]=[arr[i],arr[j]]}return arr}
 const date=new Date(Date.now()+32400000).toISOString().slice(0,10);
 const query=new URLSearchParams(location.search);
-const day=/^20\d\d-\d\d-\d\d$/.test(query.get('day'))?query.get('day'):date;
+const d=query.get('day')||'';
+const day=/^20\d\d-\d\d-\d\d$/.test(d)&&Number.isFinite(Date.parse(d))&&new Date(d).toISOString().slice(0,10)===d&&d<=date?d:date;
 const seed=Number(day.replaceAll('-',''));
-const data=window.SIX||{},bank=(data.boards||[]).filter(b=>b.cards.length===4&&b.ai.length===6&&answer(b).length===1);
+const target=query.has('beat')&&/^(?:0|[1-9]0|100)$/.test(query.get('beat'))?Number(query.get('beat')):null;
+let data,bank=[];
+function validPack(pack) {
+ if(pack?.source!=='api'||!Array.isArray(pack.boards)||pack.boards.length<5)return false;
+ const strings=xs=>Array.isArray(xs)&&xs.every(x=>typeof x==='string');
+ return pack.boards.every(q=>q && typeof q.week==='string' && /^20\d\d-\d\d-\d\d$/.test(q.week)
+  && q.week===pack.boards[0].week && ['pair','solo'].includes(q.mode)
+  && [q.topic,q.slug,q.text].every(v=>typeof v==='string' && v.trim())
+  && strings(q.ai)&&q.ai.length===6 && new Set(q.ai).size===6
+  && Array.isArray(q.refs)&&q.refs.length===6&&q.refs.every(strings)
+  && Array.isArray(q.cards)&&q.cards.length===4
+  && q.cards.every(c=>Array.isArray(c)&&typeof c[0]==='string'&&c[0].trim()&&Number.isInteger(c[1])&&c[1]>0&&c[1]<63)
+  && new Set(q.cards.map(c=>c[0])).size===4 && answer(q).length===1);
+}
+function resolvePack(primary,backup){
+ if(validPack(primary))return {pack:primary,cached:false};
+ if(validPack(backup))return {pack:backup,cached:true};
+ return {pack:null,cached:false};
+}
+function historyKey(dayKey){return 'sixpick:'+dayKey+':'+bank[0].week}
+function bestFor(dayKey){
+ try{
+  const v=localStorage.getItem(historyKey(dayKey));
+  return v!==null && /^(?:0|[1-9]0|100)$/.test(v)?Number(v):null;
+ }catch{return null}
+}
+function showRecord(){
+ const dates=Array.from({length:7},(_,i)=>new Date(Date.parse(date)-86400000*i).toISOString().slice(0,10));
+ const played=dates.filter(k=>bestFor(k)!==null);
+ popup('최근 7일 기록','<p>이 기기에서 <b>'+played.length+'일</b> 도전했어요. 같은 날의 문제를 열어 친구와 다시 겨뤄 보세요.</p><div class="archives">'+dates.map((k,i)=>{
+  const v=bestFor(k);
+  return '<div class="row"><b>'+(i===0?'오늘':k.slice(5).replace('-','.'))+'</b><span>'+(v===null?'미도전':v+'점')+'</span><a href="?day='+k+'">'+(v===null?'도전하기':'다시 풀기')+'</a></div>'
+ }).join('')+'</div><p>날짜를 바꾸면 진행 중인 판은 초기화됩니다. 자유 연습은 기록에 포함되지 않아요.</p>')
+}
+function dailyLabel(){
+ const previous=bestFor(day);
+ $('#invite').textContent=practice?'자유 연습 · 점수는 기록되지 않아요':target!==null?'친구의 '+target+'점에 도전하세요!':day!==date?day+'의 다섯 문제 다시 풀기':'점심시간, 친구와 같은 다섯 문제로 한 판!';
+ $('#schedule').textContent=practice?'다섯 문제로 연습할 수 있어요.':(previous!==null?'최고 '+previous+'점 · ':'')+'매일 자정에 문제 조합이 바뀌어요.';
+}
+function explain(q,sol){
+ if(q.mode==='solo'){
+  const [n,v]=q.cards[sol[0]];
+  return '<b>'+short(q.ai[Math.log2(v)])+' 한 곳만</b> '+esc(n)+' 카드를 언급했어요.';
+ }
+ const a=q.cards[sol[0]][1],b=q.cards[sol[1]][1];
+ return '<b>'+letters[sol[0]]+' '+count(a)+'곳 + '+letters[sol[1]]+' '+count(b)+'곳 − 중복 '+count(a&b)+'곳 = '+count(a|b)+'곳</b><small>두 카드를 함께 언급한 AI는 한 번만 셉니다.</small>';
+}
 let peek=-1,round=0,deck,sel=[],scores=[],revealed=false,hint=false,practice=false,ending=false;
 function start(free=false){
  let r=rng(free?Date.now():seed),pool=shuffle(bank,r);
@@ -59,7 +106,7 @@ function start(free=false){
   const b=pool.find(b=>!i&&!free&&day==='2026-12-21'&&b.mode==='pair'&&b.topic==='매운 라면')||pool.find(b=>b.mode===type&&distinct(b))||pool.find(distinct)||pool.find(b=>b.mode===type)||pool[0];
   pool.splice(pool.indexOf(b),1);deck.push({...b,cards:shuffle(b.cards,r)})
  }
- next()
+ dailyLabel();next()
 }
 function next(){peek=-1;sel=[];revealed=false;hint=false;render()}
 const score=()=>scores.reduce((s,x)=>s+x,0);
@@ -72,9 +119,9 @@ function crew(q,mask){
 const foot=q=>'<footer><span>측정 주 '+esc(q.week.replaceAll('-','.'))+'</span>·<a href="'+link(q)+'" target="_blank" rel="noopener">출처: GenRank.com</a>·<span>'+(data.source==='api'?'API v2':'공개 예시판')+'</span></footer>';
 function evidence(k){
  const q=deck[k],sol=answer(q)[0];
- popup('AI별 선택과 출처','<p>'+esc(q.text)+'<br><b>정답　'+sol.map(i=>letters[i]+' '+esc(q.cards[i][0])).join(' + ')+'</b></p><p>'+q.cards.map(([n],i)=>letters[i]+' '+esc(n)).join('　')+'</p>'+
+ popup('AI별 선택과 출처',foot(q)+'<div class="proof">'+explain(q,sol)+'</div><p>'+esc(q.text)+'<br><b>정답　'+sol.map(i=>letters[i]+' '+esc(q.cards[i][0])).join(' + ')+'</b></p><p>'+q.cards.map(([n],i)=>letters[i]+' '+esc(n)).join('　')+'</p>'+
  q.ai.map((n,i)=>'<div class="row"><div><b>'+esc(n)+'</b><small>'+esc(q.refs[i].join(' · ')||'표시할 출처 없음')+'</small></div><div class="mini">'+q.cards.map(([,m],j)=>'<i class="'+(m&1<<i?'hit':'')+'">'+(m&1<<i?letters[j]:'–')+'</i>').join('')+'</div></div>').join('')+
- '<p>각 답변의 앞 10개 이름 중 해당하는 카드와 인용 도메인 최대 2개를 표시합니다. 인용은 답변 전체에 해당합니다.</p>'+foot(q))
+ '<p>각 답변의 앞 10개 이름 중 해당하는 카드와 인용 도메인 최대 2개를 표시합니다. 인용은 답변 전체에 해당합니다.</p>')
 }
 function render(){
  const q=deck[round],pair=q.mode==='pair',need=pair?2:1,sol=answer(q)[0],mask=sel.reduce((m,i)=>m|q.cards[i][1],0);
@@ -88,6 +135,7 @@ function render(){
  '<div class="grid">'+q.cards.map(([n,m],i)=>{
  const chosen=sel.includes(i),ok=revealed&&sol.includes(i);
  return '<button data-i="'+i+'" class="opt '+(ok?'good':chosen?revealed?'bad':'active':'')+'" aria-pressed="'+chosen+'" '+(revealed?'disabled':'')+'><span class="key">'+letters[i]+'</span>'+item(q.topic,i)+'<span>'+esc(n)+(revealed?'<small style="color:#c6bedf;display:block;font-size:14px;margin-top:3px">'+count(m)+'곳 언급</small>':'')+'</span><span class="tag">'+(chosen?'✓':ok?'★':'')+'</span></button>'}).join('')+'</div>'+
+ (revealed?'<div class="brief">'+explain(q,sol)+'</div>':'')+
  '<div class="actions"><button class="alt" id="secondary" '+(!revealed&&hint?'disabled':'')+'>'+(revealed?'근거 보기':hint?'힌트 사용':'힌트')+'</button><button class="primary" id="go" '+(!revealed&&sel.length!==need?'disabled':'')+'>'+(revealed?(round===4?'최종 결과':'다음 문제'):sel.length===need?'선택 확인':'카드 '+(pair?'두':'한')+' 장 선택')+(!revealed?'<small>'+sel.length+' / '+need+'</small>':'')+'</button></div>'+foot(q);
  play.querySelectorAll('[data-peek]').forEach((b,i)=>b.onclick=()=>{if(peek<0&&!revealed){peek=i;sound(720);render()}});
  play.querySelectorAll('.opt').forEach((b,i)=>b.onclick=()=>{
@@ -104,21 +152,63 @@ function render(){
 }
 function finish(){
  ending=true;let best=score(),key='sixpick:'+day+':'+deck[0].week;
- if(!practice)try{best=Math.max(Number(localStorage.getItem(key)||0),score());localStorage.setItem(key,best)}catch{}
- play.innerHTML='<div class="end"><div class="mode">'+(practice?'FREE PLAY':'DAILY · '+day)+'</div><h1>'+score()+' / 100</h1><p>'+(practice?'연습 완료': '이 기기 최고 기록 '+best+'점')+'　·　'+scores.filter(Boolean).length+'문제 성공</p>'+crew(deck[0],63)+deck.map((q,i)=>'<div class="row"><b>0'+(i+1)+'　'+esc(q.topic)+'</b><span>'+scores[i]+'점</span><button data-review="'+i+'">해설</button></div>').join('')+'</div><div class="actions"><button class="alt" id="more">자유 연습</button><button class="primary" id="share">'+(practice?'데일리 도전':'친구에게 도전장 보내기')+'</button></div><button id="retry">같은 문제 다시 풀기</button>'+foot(deck[0]);
+ let saved=false;
+ if(!practice)try{best=Math.max(bestFor(day)||0,score());localStorage.setItem(key,best);saved=true}catch{}
+ dailyLabel();
+ const duel=target===null||practice?'':'<p class="high">친구 '+target+'점 · '+(score()===target?'무승부!':Math.abs(score()-target)+'점 차이로 '+(score()>target?'이겼어요!':'졌어요.'))+'</p>';
+ play.innerHTML='<div class="end"><div class="mode">'+(practice?'FREE PLAY':'DAILY · '+day)+'</div><h1>'+score()+' / 100</h1><p>'+(practice?'연습 완료':saved?'이 기기 최고 기록 '+best+'점':'기록 저장 불가')+'　·　'+scores.filter(Boolean).length+'문제 성공</p>'+duel+crew(deck[0],63)+deck.map((q,i)=>'<div class="row"><b>0'+(i+1)+'　'+esc(q.topic)+'</b><span>'+scores[i]+'점</span><button data-review="'+i+'">해설</button></div>').join('')+'</div><div class="actions"><button class="alt" id="more">자유 연습</button><button class="primary" id="share">'+(practice?'데일리 도전':'친구에게 도전장 보내기')+'</button></div><button id="retry">같은 문제 다시 풀기</button>'+foot(deck[0]);
  play.querySelectorAll('[data-review]').forEach((b,i)=>b.onclick=()=>evidence(i));
  $('#retry').onclick=()=>{ending=false;round=0;scores=[];next()};$('#more').onclick=()=>start(true);
  $('#share').onclick=async()=>{
  if(practice){start();return}
- let url=new URL(location.href);url.search='?day='+day;
+ let url=new URL(location.href);url.search='?day='+day+'&beat='+score();
  const text='SIX PICK · '+day+'　'+score()+'점\n'+scores.map(s=>s===20?'🟩':s?'🟨':'⬛').join('')+'\n내 점수에 도전해 봐!\n출처: GenRank.com\n'+url;
  try{if(navigator.share)await navigator.share({text});else{await navigator.clipboard.writeText(text);toast('도전장을 복사했어요. 친구에게 붙여넣어 보세요!')}}catch(e){if(e.name!=='AbortError')popup('도전장 복사','<p style="overflow-wrap:anywhere;white-space:pre-wrap">'+esc(text)+'</p>')}
  }
 }
 document.addEventListener('keydown',e=>{
- if(e.repeat||e.altKey||e.ctrlKey||e.metaKey||modal.open||ending)return;
+ if(!deck||e.repeat||e.altKey||e.ctrlKey||e.metaKey||modal.open||ending)return;
  const i=letters.indexOf(e.key.toUpperCase());
  if(i>=0)play.querySelectorAll('.opt')[i]?.click();
- if(e.key==='Enter'&&!e.target.closest('nav,#secondary,[data-peek]')){e.preventDefault();$('#go')?.click()}
+ if(e.key==='Enter'&&!e.target.closest('nav,#secondary,[data-peek],#record,#restore,a')){e.preventDefault();$('#go')?.click()}
 });
-if(bank.length>=5)start();else play.innerHTML='<h1>문제를 불러오지 못했어요.</h1><p>연결을 확인한 뒤 다시 시도하세요.</p><button class="alt" onclick="location.reload()">다시 시도</button>'
+// No API token or external requests are needed in a visitor's browser.
+function boot(primary){
+ let backup;
+ try{backup=JSON.parse($('#backup').textContent)}catch{}
+ const chosen=resolvePack(primary,backup);
+ const status=$('#notice');
+ if(!chosen.pack){
+  $('#record').disabled=true;
+  play.innerHTML='<div class="end" role="alert"><h1>문제를 열 수 없어요</h1><p>문제 파일과 저장본을 확인할 수 없습니다. 연결을 확인하고 다시 시도해 주세요.</p><button class="alt recover">다시 시도</button></div>';
+  $('.recover').onclick=()=>location.reload();
+  return;
+ }
+ data=chosen.pack;bank=data.boards;
+ $('#edition').textContent='측정 주 '+bank[0].week.replaceAll('-','.')+' 시작';
+ if(chosen.cached){
+  status.hidden=false;
+  status.innerHTML='문제를 불러오지 못해 같은 측정 주의 저장본으로 진행합니다. <button id="restore">다시 시도</button>';
+  $('#restore').onclick=()=>location.reload();
+ }
+ $('#record').disabled=false;
+ $('#record').onclick=showRecord;
+ start();
+}
+function loadWeek(){
+ $('#record').disabled=true;
+ const source=document.createElement('script');
+ let done=false;
+ const finishWith=pack=>{
+  if(done)return;
+  done=true;clearTimeout(timer);clearTimeout(info);
+  boot(pack);
+ };
+ const info=setTimeout(()=>{$('#loading').textContent='문제를 확인하고 있어요. 지연되면 저장본을 엽니다.'},800);
+ const timer=setTimeout(()=>finishWith(null),3000);
+ source.onload=()=>finishWith(window.SIX);
+ source.onerror=()=>finishWith(null);
+ source.src='data.js?v=2';
+ document.head.append(source);
+}
+loadWeek()

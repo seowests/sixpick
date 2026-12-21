@@ -94,3 +94,80 @@ dialog .primary{width:100%;margin-top:20px}
 .lamp{min-width:0}.lamp:disabled{cursor:default}.lamp:not(:disabled)[data-peek]:hover{color:var(--t);transform:translateY(-3px)}
 @media(max-width:640px){.clue{font-size:13px;margin-top:9px}.lamp span{overflow-wrap:anywhere}.lamp .pad{margin-top:-2px}.stage{padding-top:14px}.lamp{gap:5px}.grid{margin-top:15px}.opt{min-width:0}.opt span:not(.tag):not(.key){max-width:100%}.row>div:first-child{min-width:0}}
 @media(max-width:380px){.opt .key{display:grid;left:5px;top:5px}.opt .tag{right:5px;top:5px}.lamp span{white-space:nowrap;font-size:11px;letter-spacing:-.5px}.crew{gap:0}.lamp .pad{margin-top:0}.stage{padding:12px 2px;margin:10px 0 12px}h1{font-size:20px}.grid{gap:9px;margin:11px 0}.opt{min-height:93px;padding:9px 5px}header{height:54px}main{padding-top:12px}.lamp span{white-space:normal;overflow-wrap:normal}.lamp{font-family:Arial,"Noto Sans CJK KR",sans-serif}}
+
+/* Source and edition stay visible before the puzzle code loads. */
+header{min-height:66px;height:auto;padding:12px 0;gap:10px}
+.credit{display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px}
+.credit a{color:var(--lime);font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.credit span{color:#e7e4fc;white-space:nowrap;font-size:14px}
+.daily,#notice{max-width:790px;margin:auto}
+.daily{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 0}
+.daily b{font-size:16px}
+.daily span{color:#c2bbdc;font-size:14px;margin-left:10px}
+#record,#restore,.archives a{font-size:14px;color:#d5caff;white-space:nowrap;border:1px solid #554779;border-radius:10px;padding:8px 13px;background:#242038;text-decoration:none}
+#notice{color:#ffdd8c;background:#382b25;padding:10px 14px;border-radius:12px;line-height:1.6}
+#notice a{color:white;margin-left:8px}
+#play{padding-top:4px}
+#loading{padding:30px}
+#play .stage{margin:12px 0 14px;padding:13px 14px}
+#play .grid{margin:17px 0}
+#play .lamp svg{max-width:80px}
+#play footer{margin-top:18px}
+#play .row>span{white-space:nowrap}
+dialog .proof{padding:12px;color:#e9e7fa;background:#302949;border-left:3px solid var(--lime);border-radius:6px;font-size:15px}
+dialog .proof b,.stat{color:var(--lime)}
+dialog .proof small{display:block;font-size:14px;color:#d9d0f4;margin-top:5px}
+dialog .row small{overflow-wrap:anywhere}
+dialog footer{margin:14px 0}
+.archives .row span{color:#c8baff;font-size:15px}
+.archives .row{padding:8px 0}
+#play .alt.recover{margin:20px auto}
+#play .high{color:var(--lime);font-weight:bold}
+#play .end{padding:19px}
+#play .tag{line-height:1}
+@media(max-width:760px){
+ header{flex-wrap:wrap;padding:9px 0 10px;gap:9px}
+ .credit{order:3;width:100%;justify-content:space-between;gap:5px;font-size:15px}
+ .credit span{font-size:14px}
+ .daily b,.daily span{display:block;margin:0;line-height:1.5;letter-spacing:-.04em}
+ .daily b{font-size:15px}.daily span{font-size:13px}
+ .daily{padding:10px 0}
+ #record{padding:8px 10px}
+ #play .stage{padding:12px 4px 10px;margin:10px 0}
+ #play .grid{margin:13px 0 15px}
+ #play .lamp span{font-family:Arial,"Noto Sans CJK KR",sans-serif;line-height:1.3}
+ #play .end{padding:16px 8px}
+ #play .end .row{gap:6px}
+ #play .end .row>button{flex-shrink:0}
+ #play .end .row>b{overflow-wrap:anywhere}
+ .opt .tag{font-size:13px}
+}
+@media(max-width:380px){
+ body{padding:0 10px}
+ .credit,.credit span{font-size:13px}
+ .daily b{font-size:14px}
+ .daily span{font-size:12px}
+ .daily{padding:7px 0}
+ #record{font-size:13px;padding:8px}
+ #play .grid{margin-top:9px}
+ #play .opt{font-size:15px;padding:7px 4px;min-height:90px}
+ #play .lamp span{font-size:11px;letter-spacing:-.5px}
+ .alt,.primary{font-size:15px;padding:0 11px}
+ .end .row small{font-size:12px}
+ dialog .mini{gap:2px}
+ dialog .mini i{width:19px;height:20px}
+}
+@media(min-width:761px) and (max-height:810px){
+ header{padding:8px 0;min-height:56px}
+ .daily{padding:8px 0}
+ #play .stage{padding:10px 12px;margin:10px 0}
+ #play .lamp svg{max-width:66px}
+ #play .clue{margin-top:7px}
+ #play h1{font-size:27px}
+ #play .grid{margin:12px 0 15px}
+}
+.brief{font-size:16px;color:var(--lime);margin:0 0 14px}.brief small{display:none}
+#play .end[role="alert"] h1{font:800 24px/1.3 sans-serif}
+dialog .proof{margin:10px 0}dialog .row{padding:9px 0}
+#play .lamp.on span,#play .lamp.off span{overflow-wrap:normal}
+@media(max-width:420px){.brief{font-size:14px}.lamp span{min-height:15px}.opt .tag{right:5px}.opt span:not(.key,.tag){overflow-wrap:anywhere}}
